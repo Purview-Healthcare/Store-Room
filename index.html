@@ -1564,7 +1564,7 @@ function hl(s){
   s = String(s);
   var q = state.q.trim();
   if(q.length < 2) return esc(s);
-  var safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
   return s.split(new RegExp('('+safe+')','gi')).map(function(p, i){ return i % 2 ? '<mark>'+esc(p)+'</mark>' : esc(p); }).join('');
 }
 /* RAW text -> HTML: **bold**, WF-xx / PL-xx links to existing documents, search highlight, all escaped. */
@@ -1939,10 +1939,10 @@ function catPageHtml(cat){
   h += cat==='apps' ? printAppsHtml() : printStackHtml(cat);
   return h;
 }
-/* search text: the ** bold markers are formatting, not words */
-function plain(s){ return String(s == null ? '' : s).replace(/\*\*/g, ''); }
+/* search text: the ** bold markers are formatting, not words; runs of spaces show as one space */
+function plain(s){ return String(s == null ? '' : s).replace(/\*\*/g, '').replace(/\s+/g, ' '); }
 function searchHits(){
-  var q = state.q.trim().toLowerCase();
+  var q = state.q.trim().toLowerCase().replace(/\s+/g, ' ');
   var hits = [];
   SOPS.forEach(function(s){
     var snippets = [];

@@ -409,12 +409,19 @@ check('Copy config still works when the browser clipboard is not available', asy
 
 check('When the clipboard refuses the copy, the button does not claim "Copied"', async () => {
   const { page } = await appsPage();
-  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); });
+  /* refuse both ways of copying: the clipboard API and the older copy command the page falls back to
+     (refusing only the API is not a failure: the fallback really copies the text) */
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+    document.execCommand = () => false;
+  });
   await edit(page, 'drishti', { status: 'planned' });
   await page.click('[data-act="copycfg"]');
   await page.waitForTimeout(150);
   const label = (await page.locator('[data-act="copycfg"]').textContent()).trim();
   assert.notStrictEqual(label, 'Copied', 'button says Copied although the copy failed');
+  assert.strictEqual(label, 'Copy failed');
+  assert.strictEqual(await page.locator('body > textarea').count(), 0, 'temporary textarea left on page');
 });
 
 /* ================= Broken saved data and blocked storage ================= */
