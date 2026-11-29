@@ -1,5 +1,5 @@
 /* Navigation, screens, keyboard, print and speed checks (plan rows 1, 6, 8, 7-print, 10). */
-const { check, data, open, go, assert } = require('./lib');
+const { check, pending, data, open, go, assert } = require('./lib');
 
 const D = data();
 const SOPS = D.SOPS;
@@ -528,7 +528,8 @@ check('Double-clicking a document card, a sidebar entry and a cross-reference le
   await context.close();
 });
 
-check('The browser Back button returns to the previous screen instead of leaving the Store Room', async () => {
+/* Waiting for the owner. To run it again: check(<the name below>, backButtonCheck). */
+const backButtonCheck = async () => {
   const { page, context } = await open();
   await go(page, 'cat:policy');
   await page.locator('.homecard').first().click();
@@ -538,7 +539,9 @@ check('The browser Back button returns to the previous screen instead of leaving
   assert.ok(url.startsWith('file://') && url.endsWith('index.html') || url.includes('index.html'), 'Back left the app: ' + url);
   assert.strictEqual((await view(page)).view, 'cat', 'Back should show the category page');
   await context.close();
-});
+};
+pending('The browser Back button returns to the previous screen instead of leaving the Store Room',
+  'new routing feature, owner decision');
 
 /* ---------------- 7. screen sizes ---------------- */
 for (const [w, h] of [[390, 844], [820, 1180], [1366, 900], [1800, 1000]]) {

@@ -21,6 +21,7 @@
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
 body{font-family:'Poppins',"Segoe UI",system-ui,Arial,sans-serif; background:var(--paper); color:var(--ink); font-size:15px; line-height:1.6;}
 
 /* ---------- Header ---------- */
@@ -1892,11 +1893,11 @@ function printTable(tb){
 function printStackHtml(cat){
   var h = '<div class="printstack">';
   docsIn(cat).forEach(function(doc){
-    h += '<div class="psdoc"><h1>'+esc(doc.id)+' — '+esc(doc.title)+'</h1>'
-      + '<p class="psmeta">v'+esc(doc.version)+' · effective '+esc(doc.effective)+' · owner: '+esc(doc.owner)+' · applies to: '+esc(doc.applies)+'</p>'
-      + '<p class="pspurpose"><b>Purpose — </b>'+pfmt(doc.purpose)+'</p>';
+    h += '<div class="psdoc"><h1>'+esc(doc.id)+' \u2014 '+esc(doc.title)+'</h1>'
+      + '<p class="psmeta">v'+esc(doc.version)+' \u00b7 effective '+esc(doc.effective)+' \u00b7 owner: '+esc(doc.owner)+' \u00b7 applies to: '+esc(doc.applies)+'</p>'
+      + '<p class="pspurpose"><b>Purpose \u2014 </b>'+pfmt(doc.purpose)+'</p>';
     doc.sections.forEach(function(sec){
-      h += '<h2>'+esc(sec.name)+(sec.time?' — '+esc(sec.time):'')+'</h2>';
+      h += '<h2>'+esc(sec.name)+(sec.time?' \u2014 '+esc(sec.time):'')+'</h2>';
       if(sec.type==='steps'){
         (sec.tables||[]).forEach(function(tb){ h += printTable(tb); });
         h += '<ol>';
@@ -1913,7 +1914,7 @@ function printStackHtml(cat){
         h += '<pre>'+esc(sec.body)+'</pre>';
       } else if(sec.type==='dodont'){
         h += '<p><b>Do:</b></p><ul>'+sec.dos.map(function(x){return '<li>'+pfmt(x)+'</li>';}).join('')+'</ul>'
-          +  '<p><b>Don’t:</b></p><ul>'+sec.donts.map(function(x){return '<li>'+pfmt(x)+'</li>';}).join('')+'</ul>';
+          +  '<p><b>Don\u2019t:</b></p><ul>'+sec.donts.map(function(x){return '<li>'+pfmt(x)+'</li>';}).join('')+'</ul>';
       }
     });
     h += '</div>';
@@ -1925,12 +1926,12 @@ function printAppsHtml(){
   return '<div class="printstack"><div class="psdoc">' + APPS.map(function(a){
     var link = appVal(a,'link'), stv = appVal(a,'status');
     var st = APP_STATUSES.filter(function(o){ return o.v===stv; })[0];
-    return '<h2>'+esc(a.name)+'</h2><p class="psmeta">'+(st?esc(st.t)+' · ':'')+(link?esc(link):'Link not added yet')+'</p><p class="pspurpose">'+esc(appVal(a,'desc'))+'</p>';
+    return '<h2>'+esc(a.name)+'</h2><p class="psmeta">'+(st?esc(st.t)+' \u00b7 ':'')+(link?esc(link):'Link not added yet')+'</p><p class="pspurpose">'+esc(appVal(a,'desc'))+'</p>';
   }).join('') + '</div></div>';
 }
 function catPageHtml(cat){
   var n = cat==='apps' ? APPS.length : docsIn(cat).length;
-  var h = '<div class="crumb"><a data-go="home">← Back to Store Room</a></div>'
+  var h = '<div class="crumb"><a data-go="home">\u2190 Back to Store Room</a></div>'
     + coverHtml({chip:'Purview Store Room', title:esc(CATS[cat].label), short:esc(CATS[cat].blurb), ghost:(n<10?'0':'')+n,
         art:(cat==='apps'?'apps':(cat==='policy'?'policy':'workflow')),
         metas:[[cat==='apps'?'Tools':'Documents', String(n)],['Updated', STORE_UPDATED],['Version','v'+STORE_VERSION]],
@@ -1951,12 +1952,12 @@ function searchHits(){
       var txt = plain(raw), lower = txt.toLowerCase(), pos = lower.indexOf(q);
       if(pos > -1 && snippets.length < 3){
         var start = Math.max(0, pos-60);
-        snippets.push((start>0?'…':'') + txt.slice(start, pos+q.length+90) + '…');
+        snippets.push((start>0?'\u2026':'') + txt.slice(start, pos+q.length+90) + '\u2026');
       }
     }
     function grabTable(tb){
       grab(tb.title); (tb.cols||[]).forEach(grab);
-      (tb.rows||[]).forEach(function(r){ grab(r.join(' — ')); });
+      (tb.rows||[]).forEach(function(r){ grab(r.join(' \u2014 ')); });
       grab(tb.note);
     }
     grab(s.title); grab(s.short); grab(s.purpose);
@@ -2133,7 +2134,8 @@ document.body.addEventListener('click', function(e){
   var jump = e.target.closest ? e.target.closest('[data-jump]') : null;
   if(jump){
     var el = document.getElementById(jump.getAttribute('data-jump'));
-    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(el){ el.scrollIntoView({behavior:(still?'auto':'smooth'), block:'start'}); updateProgress(); syncRail(); }
     return;
   }
   var face = e.target.closest ? e.target.closest('.doorface') : null;
