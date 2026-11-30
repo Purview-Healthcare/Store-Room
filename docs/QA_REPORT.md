@@ -7,10 +7,11 @@
 | Every screen, button and path; keyboard use; phone, tablet, laptop and wide screens; printing; speed | 70 |
 | Search, highlighting, all counts and numbers, dates, data checks | 108 |
 | Applications page and editor, saved data, two tabs, copying, safety | 66 |
+| The Mental Health questionnaire and its Word download | 4 |
 | Quick start checks | 2 |
-| **Total** | **246** |
+| **Total** | **250** |
 
-Result: **244 pass, 0 fail, 2 waiting for an owner decision.** Run with `npm test`.
+Result: **248 pass, 0 fail, 2 waiting for an owner decision.** Run with `npm test`.
 
 Before the fixes, 198 passed and 48 failed.
 
@@ -34,7 +35,8 @@ Before the fixes, 198 passed and 48 failed.
 | 14 | "Copy config" said "Copied" even when copying failed | Admin loses the change | Medium |
 | 15 | Damaged saved app data could break the Applications page | Page stops showing apps | Medium |
 | 16 | Two open tabs editing apps wiped each other's changes | Lost edits | High |
-| 17 | The "Updated" date showed 27 Oct 2026 though documents changed until 24 Nov 2026 | Staff think content is old | Medium |
+| 17 | The "Updated" date showed 27 Oct 2026 though documents changed until 24 Nov 2026 (the owner's 30 Nov upload has since set it to 30 Nov 2026) | Staff think content is old | Medium |
+| 18 | The new questionnaire was not counted in the reading time, was missing parts in search and print, and printed stray `**` marks | Wrong reading time, text not found | Low |
 
 Every fix has a check that failed before and passes after. No policy or workflow wording was changed.
 
@@ -44,7 +46,7 @@ Every fix has a check that failed before and passes after. No policy or workflow
 |---|----------|--------------------|
 | 1 | Should the browser Back button and a direct link to one document work? | Yes, so people can share a policy link and go back |
 | 2 | WF-02 review date is 25 Mar 2027; every other document is 6 months after its effective date (28 Mar 2027) | Change it to 28 Mar 2027 |
-| 3 | The store version still says v7.0 after many changes | Raise it to v7.1 and bump each changed document's version and effective date |
+| 3 | Documents changed in November (PL-02, PL-04, PL-05, WF-04, WF-05, WF-08) still show their old version and effective date | Bump each changed document's version and effective date |
 | 4 | Anyone can press Edit on application cards, while the sidebar says the site is read-only | Hide Edit unless a simple admin switch is turned on |
 | 5 | Should search clear when you open a document or go home? | Yes, clear it when leaving search results |
 | 6 | Who decides separation after a failed PIP or Observation: the VP (WF-03, WF-05) or "Senior Management" (PL-08, WF-08)? | Use "VP Sasha" everywhere |

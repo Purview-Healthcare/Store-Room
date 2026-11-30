@@ -825,7 +825,8 @@ check('Every section of every document has a known type and the data it needs', 
       else if (s.type === 'table' && !(s.cols && s.rows && s.rows.every((r) => r.length === s.cols.length))) bad.push(w + ' table rows do not match columns');
       else if (s.type === 'dodont' && !(s.dos && s.donts)) bad.push(w + ' missing do/donts');
       else if (s.type === 'template' && !s.body) bad.push(w + ' empty template');
-      else if (!['steps', 'table', 'dodont', 'template'].includes(s.type)) bad.push(w + ' unknown type ' + s.type);
+      else if (s.type === 'quest' && !(s.doctitle && s.groups && s.groups.length && s.groups.every((g) => g.g && g.qs && g.qs.length))) bad.push(w + ' questionnaire has no questions');
+      else if (!['steps', 'table', 'dodont', 'template', 'quest'].includes(s.type)) bad.push(w + ' unknown type ' + s.type);
     });
   });
   assert.deepStrictEqual(bad, []);
