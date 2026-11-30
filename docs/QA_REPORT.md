@@ -8,10 +8,11 @@
 | Search, highlighting, all counts and numbers, dates, data checks | 108 |
 | Applications page and editor, saved data, two tabs, copying, safety | 66 |
 | The Mental Health questionnaire and its Word download | 4 |
+| Owner decisions: own address per screen, Back button, admin-only editing, search clearing, Gurukul Live | 6 |
 | Quick start checks | 2 |
-| **Total** | **250** |
+| **Total** | **256** |
 
-Result: **248 pass, 0 fail, 2 waiting for an owner decision.** Run with `npm test`.
+Result: **256 pass, 0 fail.** The two checks that waited for the owner (Back button, WF-02 review date) now run and pass. Run with `npm test`.
 
 Before the fixes, 198 passed and 48 failed.
 
@@ -42,13 +43,10 @@ Every fix has a check that failed before and passes after. No policy or workflow
 
 ## 3. Needs owner
 
+Decided by the owner on 30 Nov 2026 and built in this pull request: Back button and own address per screen; WF-02 review date 28 Mar 2027; versions and dates raised on changed documents; Edit only for admins (`?admin=1`); search clears when a screen opens. Still open:
+
 | # | Question | Recommended answer |
 |---|----------|--------------------|
-| 1 | Should the browser Back button and a direct link to one document work? | Yes, so people can share a policy link and go back |
-| 2 | WF-02 review date is 25 Mar 2027; every other document is 6 months after its effective date (28 Mar 2027) | Change it to 28 Mar 2027 |
-| 3 | Documents changed in November (PL-02, PL-04, PL-05, WF-04, WF-05, WF-08) still show their old version and effective date | Bump each changed document's version and effective date |
-| 4 | Anyone can press Edit on application cards, while the sidebar says the site is read-only | Hide Edit unless a simple admin switch is turned on |
-| 5 | Should search clear when you open a document or go home? | Yes, clear it when leaving search results |
 | 6 | Who decides separation after a failed PIP or Observation: the VP (WF-03, WF-05) or "Senior Management" (PL-08, WF-08)? | Use "VP Sasha" everywhere |
 | 7 | Production underperformance: WF-05 and WF-09 say use the warning ladder; WF-08 and PL-08 say use the PL-08 timeline | PL-08 for missed targets, WF-05 for conduct and attendance |
 | 8 | WF-05 says the supervisor sets observation length; PL-08 fixes 3 and 5 working days | Use the PL-08 durations everywhere |

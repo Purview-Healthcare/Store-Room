@@ -1,4 +1,5 @@
-const { check, data, open, go, assert, URL } = require('./lib');
+const { check, data, open, go, assert, URL: PLAIN_URL } = require('./lib');
+const URL = PLAIN_URL + '?admin=1';   // the editor is for admins
 const vm = require('vm');
 
 const KEY = 'purview_store_room_apps';
@@ -516,11 +517,11 @@ check('Two tabs: an edit to app A in tab 1 and then an edit to app B in tab 2 bo
   await p2.goto(URL);
   await go(p2, 'cat:apps');
   await saveEdit(p1, 'drishti', { status: 'planned' });
-  await saveEdit(p2, 'gurukul', { status: 'live' });
+  await saveEdit(p2, 'gurukul', { status: 'planned' });
   await reloadApps(p1);
   const s = JSON.parse(await stored(p1));
   assert.ok(s.drishti && s.drishti.status === 'planned', 'edit made in tab 1 was lost silently; stored: ' + JSON.stringify(s));
-  assert.ok(s.gurukul && s.gurukul.status === 'live', 'edit made in tab 2 missing');
+  assert.ok(s.gurukul && s.gurukul.status === 'planned', 'edit made in tab 2 missing');
 });
 
 check('Two tabs: editing the same app in both, the last save wins and nothing breaks', async () => {
@@ -613,7 +614,7 @@ check('The page makes no network requests other than the file itself and data: a
   await saveEdit(page, 'drishti', { status: 'planned' });
   await page.fill('#q', 'denial').catch(() => {});
   await page.waitForTimeout(300);
-  const bad = reqs.filter((u) => !u.startsWith('data:') && u !== URL && !u.startsWith(URL + '#'));
+  const bad = reqs.filter((u) => !u.startsWith('data:') && !u.startsWith(PLAIN_URL));
   assert.deepStrictEqual(bad, []);
 });
 

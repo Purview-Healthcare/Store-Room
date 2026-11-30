@@ -540,8 +540,7 @@ const backButtonCheck = async () => {
   assert.strictEqual((await view(page)).view, 'cat', 'Back should show the category page');
   await context.close();
 };
-pending('The browser Back button returns to the previous screen instead of leaving the Store Room',
-  'new routing feature, owner decision');
+check('The browser Back button returns to the previous screen instead of leaving the Store Room', backButtonCheck);
 
 /* ---------------- 7. screen sizes ---------------- */
 for (const [w, h] of [[390, 844], [820, 1180], [1366, 900], [1800, 1000]]) {

@@ -9,6 +9,7 @@ const assert = require('assert');
 
 const FILE = path.resolve(__dirname, '..', 'index.html');
 const URL = 'file://' + FILE;
+const ADMIN_URL = URL + '?admin=1';   // admins see the Edit buttons on application cards
 const checks = [];
 let currentFile = '';
 
@@ -52,7 +53,7 @@ async function open(opts = {}) {
     if (storage) for (const k of Object.keys(storage)) localStorage.setItem(k, storage[k]);
     if (blockClipboard) { try { Object.defineProperty(navigator, 'clipboard', { value: undefined }); } catch (e) {} }
   }, { storage: opts.storage || null, blockClipboard: !!opts.blockClipboard });
-  await page.goto(URL);
+  await page.goto(opts.admin === false ? URL : ADMIN_URL);
   await page.waitForTimeout(300);
   return { page, errors, context };
 }

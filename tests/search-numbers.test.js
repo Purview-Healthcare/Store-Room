@@ -425,17 +425,15 @@ check('Highlights: a query that matches a cross-reference id exactly ("PL-02") s
   assert.ok((await page.innerText('#main')).includes('Leave Policy'));
 });
 
-check('Highlights: opened document highlights the searched word with <mark>', async () => {
+check('Highlights: search results highlight the searched word with <mark>', async () => {
   const { page } = await open();
   await search(page, 'Mithilesh');
-  await page.locator('.rcard').first().click();
-  assert.ok(await page.locator('#main mark').count() > 0);
+  assert.ok(await page.locator('#main .rcard mark').count() > 0);
 });
 
 check('Highlights: marks only wrap the searched text (case-insensitive)', async () => {
   const { page } = await open();
   await search(page, 'sUpErViSoR');
-  await go(page, 'PL-02');
   const texts = await page.evaluate(() => Array.from(document.querySelectorAll('#main mark')).map((m) => m.textContent.toLowerCase()));
   assert.ok(texts.length > 0);
   texts.forEach((t) => assert.strictEqual(t, 'supervisor'));
@@ -777,8 +775,7 @@ const reviewSixMonthsCheck = async () => {
   });
   assert.deepStrictEqual(bad, [], 'documents where review is not +6 months: ' + bad.join(' | '));
 };
-pending('Review date is six months after the effective date on every document',
-  'WF-02 review date 25 Mar 2027 vs 28 Mar 2027 is a content date for the owner');
+check('Review date is six months after the effective date on every document', reviewSixMonthsCheck);
 
 check('Review date is after the effective date', async () => {
   const bad = D.SOPS.filter((d) => parseDate(d.effective) && parseDate(d.review) && parseDate(d.review).t <= parseDate(d.effective).t).map((d) => d.id);
