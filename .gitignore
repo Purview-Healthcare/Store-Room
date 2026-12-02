@@ -1,0 +1,5 @@
+# Screenshots taken while checking the page; not part of the app.
+*.png
+
+# Test leftovers
+node_modules/
