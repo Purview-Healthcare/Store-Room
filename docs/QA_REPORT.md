@@ -75,3 +75,44 @@ Decided by the owner on 30 Nov 2026 and built in this pull request: Back button 
 6. Hide application editing behind an admin switch.
 7. Add a short glossary of roles (Supervisor, Team Lead, Manager, VP, Senior Management).
 8. Show PL-07 and PL-08 on the bookshelf picture on the home page.
+
+## 5. Round 2 (1 December 2026)
+
+The owner added a lot of new content after round 1: PL-07, PL-08, the appraisal cycle, the work-from-home performance rules, the Mental Health questionnaire, sick leave of three or more days, sabbatical leave, attendance discrepancies, salary issues in WF-07, and Gurukul certification in WF-08. This round tested all of it again, plus everything the fixes in round 1 touched.
+
+### What was tested
+
+| Area | Checks |
+|------|-------|
+| Round 1 checks, re-run | 257 |
+| The new content: every new section reachable, searchable, printable, counted, dated and cross-linked | 39 |
+| The features added in round 1: own address per screen, Back and Forward, admin-only editing, search clearing, reading time, side rail, keyboard focus, door animation | 43 |
+| **Total** | **339** |
+
+Result: **339 pass, 0 fail.** Achieved twice in a row. Run with `npm test`.
+
+### Bugs found and fixed
+
+| # | Problem | What it could cause | Seriousness |
+|---|---------|--------------------|-------------|
+| 19 | Reading time ignored step lists and tables inside steps | A 12 minute document said 4 minutes | Low |
+| 20 | At the bottom of a long document the side list marked an earlier section, never the last one | Reader loses their place | Low |
+| 21 | A lower-case address such as `#pl-03` opened the home page | A pasted or typed link looks broken | Medium |
+| 22 | A lower-case category address such as `#cat:policies` opened the home page | Same | Medium |
+| 23 | An address with stray spaces opened the home page | A link copied from an email looks broken | Low |
+| 24 | Clearing the search box showed the home page even when the address said a document | Reader thrown back to the start | Medium |
+| 25 | The Back step appeared twice on some screens | Confusing | Low |
+| 26 | Typing one letter in the search box jumped the page to the top | Reader loses their place while typing | Medium |
+| 27 | After moving to a new screen the keyboard focus fell back to the page body | Keyboard and screen reader users had to Tab from the very top again | Medium |
+| 28 | The opening door animation could hijack a click made about a second later | Reader lands on the wrong screen | High |
+
+Every fix has a check that failed before and passes after. The documents, applications and shortcut lists were compared byte for byte against the live version afterwards: **no policy or workflow wording was changed by any fix.**
+
+### Needs owner
+
+32 new places were found where two documents, or two parts of one document, give different answers to the same question. They are not faults in the app, so nothing was changed. They are listed with a recommended answer for each in `docs/CONTENT_QUESTIONS.md`, ready to send to the manager. The 17 from section 3 above are still open too.
+
+Two are worth deciding first:
+
+1. A pay problem must be raised within 3 days under PL-02 and within 30 days under WF-07. Staff will follow whichever they read first.
+2. WF-07 tells staff to refer to a SOT, and nothing in the app says what a SOT is.
