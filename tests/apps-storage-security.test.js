@@ -87,6 +87,13 @@ check('Every card has an Edit button and the page lists at least one app with an
   assert.ok(data().APPS.some((a) => a.link) && data().APPS.some((a) => !a.link));
 });
 
+check('Purview Brahmastra points at its published address', async () => {
+  const { page } = await appsPage();
+  const a = app('brahmastra');
+  assert.strictEqual(a.link, 'https://purview-healthcare.github.io/brahmastra/');
+  assert.strictEqual(await card(page, a).locator('a.applink').getAttribute('href'), a.link);
+});
+
 check('The note on the applications page names a setting that really exists in the file', async () => {
   const { page } = await appsPage();
   const names = await page.$$eval('.appnote code, .ehint code', (els) => els.map((e) => e.textContent.trim()));
