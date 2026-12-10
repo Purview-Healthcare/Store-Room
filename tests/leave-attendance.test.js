@@ -2,6 +2,8 @@
    added to PL-02 on 09 Dec 2026 (Sections F to I). */
 const { check, data, open, go, assert } = require('./lib');
 
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const asDate = (s) => { const m = /^(\d{2}) (\w{3}) (\d{4})$/.exec(s || ''); return m ? new Date(+m[3], MONTHS.indexOf(m[2]), +m[1]) : null; };
 const pl02 = () => data().SOPS.find((d) => d.id === 'PL-02');
 const sec = (letter) => pl02().sections.find((s) => (s.name || '').startsWith(letter + '.'));
 const words = (s) => JSON.stringify(s);
@@ -96,10 +98,11 @@ check('Printing PL-02 includes every new section, its steps and the email table'
   assert.deepStrictEqual(errors, []);
 });
 
-check('PL-02 is version 1.8, effective 09 Dec 2026, and the store stamp is not older', async () => {
-  assert.strictEqual(pl02().version, '1.8');
+check('PL-02 is at least version 1.8, effective 09 Dec 2026, and the store stamp is not older', async () => {
+  assert.ok(parseFloat(pl02().version) >= 1.8, 'PL-02 version is ' + pl02().version);
   assert.strictEqual(pl02().effective, '09 Dec 2026');
   assert.strictEqual(pl02().review, '09 Jun 2027');
-  assert.strictEqual(data().STORE_UPDATED, '09 Dec 2026');
-  assert.strictEqual(data().STORE_VERSION, '7.8');
+  /* The store stamp moves on with every later change, so check it is not older, not that it is equal. */
+  assert.ok(asDate(data().STORE_UPDATED) >= asDate(pl02().effective),
+    'store updated ' + data().STORE_UPDATED + ' is older than PL-02 effective ' + pl02().effective);
 });
