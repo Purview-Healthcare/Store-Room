@@ -1936,7 +1936,11 @@ function readMins(doc){
   var n = (doc.purpose||'').split(/\s+/).length;
   doc.sections.forEach(function(sec){
     n += (sec.name||'').split(/\s+/).length;
-    (sec.steps||[]).forEach(function(st){ n += (st.t+' '+st.d).split(/\s+/).length + (st.note?st.note.x.split(/\s+/).length:0); });
+    (sec.steps||[]).forEach(function(st){
+      n += (st.t+' '+st.d).split(/\s+/).length + (st.note?st.note.x.split(/\s+/).length:0);
+      (st.list||[]).forEach(function(x){ n += String(x).split(/\s+/).length; });
+      (st.tables||[]).forEach(function(tb){ (tb.rows||[]).forEach(function(r){ r.forEach(function(c){ n += String(c).split(/\s+/).length; }); }); });
+    });
     (sec.rows||[]).forEach(function(r){ r.forEach(function(c){ n += String(c).split(/\s+/).length; }); });
     (sec.tables||[]).forEach(function(tb){ (tb.rows||[]).forEach(function(r){ r.forEach(function(c){ n += String(c).split(/\s+/).length; }); }); });
     if(sec.type==='quest'){
@@ -1958,11 +1962,15 @@ function stageRailHtml(doc){
 function syncRail(){
   var links = document.querySelectorAll('.stagerail .srlink');
   if(!links.length) return;
-  var best = 0;
-  Array.prototype.forEach.call(links, function(l, i){
-    var a = document.getElementById(l.getAttribute('data-jump'));
-    if(a && a.getBoundingClientRect().top <= 180) best = i;
-  });
+  var best = 0, d = document.documentElement;
+  if(d.scrollTop + d.clientHeight >= d.scrollHeight - 4){
+    best = links.length - 1;   /* at the end of the page the reader is in the last section */
+  } else {
+    Array.prototype.forEach.call(links, function(l, i){
+      var a = document.getElementById(l.getAttribute('data-jump'));
+      if(a && a.getBoundingClientRect().top <= 180) best = i;
+    });
+  }
   Array.prototype.forEach.call(links, function(l, i){ l.classList.toggle('cur', i===best); });
 }
 function docHtml(doc){
@@ -2127,8 +2135,8 @@ function openDoor(cat, wrap){
   if(reduce || !wrap){ go('cat:'+cat); return; }
   if(wrap.classList.contains('busy')) return;
   wrap.classList.add('busy','unlatched');
-  setTimeout(function(){ wrap.classList.add('open'); }, 330);
-  setTimeout(function(){ go('cat:'+cat); }, 1180);
+  _doorTimers.push(setTimeout(function(){ wrap.classList.add('open'); }, 330));
+  _doorTimers.push(setTimeout(function(){ go('cat:'+cat); }, 1180));
 }
 function sitIndexHtml(){
   var h = '<div class="sitbox"><div class="sithead"><h2>What do I do when\u2026</h2><p>Jump straight to the document that covers it.</p></div><div class="sitgrid">';
@@ -2376,28 +2384,58 @@ function countUp(){
 }
 /* Each screen has its own address (#PL-03, #cat:policy), so Back, Forward,
    bookmarks and shared links work. Opening a screen clears the search box. */
-function validTarget(t){
-  if(t==='home') return true;
-  if(t.indexOf('cat:')===0) return Object.prototype.hasOwnProperty.call(CATS, t.slice(4));
-  return SOPS.some(function(s){ return s.id===t; });
+/* Addresses are read in any case and with stray spaces: #pl-03 and #PL-03 are the same screen. */
+function canonTarget(t){
+  t = String(t == null ? '' : t).trim();
+  if(!t) return null;
+  var low = t.toLowerCase();
+  if(low === 'home') return 'home';
+  if(low.indexOf('cat:') === 0){
+    var k = low.slice(4);
+    return Object.prototype.hasOwnProperty.call(CATS, k) ? 'cat:' + k : null;
+  }
+  var up = t.toUpperCase(), hit = SOPS.filter(function(s){ return s.id === up; })[0];
+  return hit ? hit.id : null;
 }
+function validTarget(t){ return canonTarget(t) !== null; }
 function hashTarget(){
   var h = '';
   try { h = decodeURIComponent((location.hash||'').replace(/^#/, '')); } catch(err){ h = ''; }
-  return (h && validTarget(h)) ? h : 'home';
+  return canonTarget(h) || 'home';
+}
+/* A door takes about a second to open. If the reader chooses something else meanwhile,
+   the door must not pull them away afterwards. */
+var _doorTimers = [];
+function cancelDoor(){
+  _doorTimers.forEach(function(id){ clearTimeout(id); });
+  _doorTimers = [];
+}
+/* After a screen is replaced the focused element is gone, so a keyboard reader would
+   land on the page body. Put them on the new screen's title instead. */
+var _booted = false;
+function focusMain(){
+  if(!_booted) return;   /* on the first load the reader starts at the top of the page */
+  var a = document.activeElement;
+  if(a && a !== document.body && a.id !== 'q' && document.contains(a)) return;
+  var h = $main.querySelector('h1');
+  if(!h) return;
+  if(!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+  try { h.focus({preventScroll:true}); } catch(err){ try { h.focus(); } catch(err2){} }
 }
 function show(target){
+  cancelDoor();
   state.editApp = null;
   state.q = ''; $q.value = '';
   if(target==='home'){ state.view='home'; state.id=null; }
   else if(target.indexOf('cat:')===0){ state.view='cat'; state.id=target.slice(4); }
   else { state.view='doc'; state.id=target; }
   render();
+  focusMain();
 }
 function go(target){
-  if(!validTarget(target)) target = 'home';
+  target = canonTarget(target) || 'home';
   try {
-    if(hashTarget() !== target || state.view==='search')
+    if(hashTarget() !== target)
       history.pushState(null, '', target==='home' ? (location.pathname + location.search) : ('#' + target));
   } catch(err){}
   show(target);
@@ -2496,8 +2534,9 @@ document.body.addEventListener('input', function(e){
 $q.addEventListener('input', function(){
   state.q = $q.value;
   if(state.q.trim().length >= 2){ state.view='search'; render(); }
-  else if(state.view==='search'){ state.view='home'; render(); }
-  else { render(); }
+  else if(state.view==='search'){ show(hashTarget()); }
+  /* Under two letters nothing is highlighted and no search is shown, so the
+     reader keeps their place instead of the page jumping back to the top. */
 });
 (function(){
   var bt = document.getElementById('browsetoggle'), ab = document.getElementById('asidebody');
@@ -2524,6 +2563,7 @@ window.addEventListener('storage', function(e){
   }
 });
 show(hashTarget());
+_booted = true;
 </script>
 </body>
 </html>

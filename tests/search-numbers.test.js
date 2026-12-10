@@ -483,9 +483,17 @@ check('Home banner shows the real counts (reduced motion)', async () => {
 
 check('Home banner counts end on the real numbers after the count-up animation', async () => {
   const { page } = await open({ reducedMotion: 'no-preference' });
-  await page.waitForTimeout(1500);
-  const nums = await page.$$eval('.hsnum', (e) => e.map((x) => x.textContent.trim()));
-  assert.deepStrictEqual(nums.slice(0, 3), [String(nWf), String(nPl), String(nApps)]);
+  // Wait for the counting animation to settle rather than a fixed time: with many
+  // browser pages open the animation runs slowly and a fixed wait reads it mid-count.
+  const want = [String(nWf), String(nPl), String(nApps)];
+  const read = () => page.$$eval('.hsnum', (e) => e.map((x) => x.textContent.trim()));
+  let nums = [];
+  for (let i = 0; i < 60; i++) {
+    nums = await read();
+    if (nums.slice(0, 3).join() === want.join()) break;
+    await page.waitForTimeout(250);
+  }
+  assert.deepStrictEqual(nums.slice(0, 3), want);
 });
 
 check('Home banner labels say Workflows, Policies, Applications and the updated date', async () => {
