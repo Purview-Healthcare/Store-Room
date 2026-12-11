@@ -19,20 +19,31 @@ check('The notice period step states both rules: no notice on probation, notice 
   assert.ok(s.includes('Experience Letter') && s.includes('relieving formalities'), 'experience letter rule missing');
 });
 
-check('The notice period table has one row for probation and one for six months completed', async () => {
-  const rows = step().tables[0].rows;
+check('The table says who serves notice and who gets an Experience Letter', async () => {
+  const tbl = step().tables[0];
+  assert.deepStrictEqual(tbl.cols.join(' | '), 'Where the employee stands | Notice period | Experience Letter');
+  const rows = tbl.rows;
   assert.strictEqual(rows.length, 2);
   assert.ok(rows[0][0].includes('probation') && rows[0][1].includes('Not required'), 'probation row: ' + rows[0].join(' | '));
+  assert.ok(rows[0][2].includes('Not issued'), 'probation gets no experience letter: ' + rows[0][2]);
   assert.ok(rows[1][0].includes('6 months') && rows[1][1].includes('Required'), 'six-month row: ' + rows[1].join(' | '));
+  assert.ok(rows[1][2].includes('Issued'), 'confirmed employee gets the letter: ' + rows[1][2]);
+});
+
+check('Leaving before confirmation means no Experience Letter', async () => {
+  const s = JSON.stringify(step());
+  assert.ok(s.includes('leaves before they are a confirmed employee of the organization does not get an Experience Letter'),
+    'the probation rule is not in the step text');
+  assert.ok(s.includes('the letter follows confirmation, not the exit'), 'the note does not explain it');
 });
 
 check('The notice period rule shows on the WF-03 page, with its table and note', async () => {
   const { page, errors } = await open();
   await go(page, 'WF-03');
   const text = await page.innerText('main');
-  ['Decide whether a notice period has to be served at all', 'Notice period by length of service',
+  ['Decide whether a notice period has to be served at all', 'Notice period and Experience Letter by length of service',
    'Not required to serve a notice period', 'Required to serve the applicable notice period',
-   'What the notice period unlocks after 6 months'].forEach((bit) => assert.ok(text.includes(bit), 'not on the page: ' + bit));
+   'does not receive an Experience Letter', 'What the notice period unlocks after 6 months'].forEach((bit) => assert.ok(text.includes(bit), 'not on the page: ' + bit));
   assert.ok(!text.includes('**'), 'raw ** shown on the page');
   assert.deepStrictEqual(errors, []);
 });
@@ -63,10 +74,10 @@ check('The two new home page shortcuts are listed and open WF-03', async () => {
   assert.deepStrictEqual(errors, []);
 });
 
-check('WF-03 is at least version 1.7, effective 10 Dec 2026, and the store stamp is not older', async () => {
-  assert.ok(parseFloat(wf03().version) >= 1.7, 'WF-03 version is ' + wf03().version);
-  assert.strictEqual(wf03().effective, '10 Dec 2026');
-  assert.strictEqual(wf03().review, '10 Jun 2027');
+check('WF-03 is at least version 1.8, effective 11 Dec 2026, and the store stamp is not older', async () => {
+  assert.ok(parseFloat(wf03().version) >= 1.8, 'WF-03 version is ' + wf03().version);
+  assert.strictEqual(wf03().effective, '11 Dec 2026');
+  assert.strictEqual(wf03().review, '11 Jun 2027');
   /* The store stamp moves on with every later change, so check it is not older, not that it is equal. */
   assert.ok(asDate(data().STORE_UPDATED) >= asDate(wf03().effective),
     'store updated ' + data().STORE_UPDATED + ' is older than WF-03 effective ' + wf03().effective);
