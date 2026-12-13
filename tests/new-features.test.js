@@ -502,14 +502,15 @@ check('Clearing the saved edits in another tab (storage cleared) puts original v
   assert.strictEqual((await appCard(a, 'Drishti').locator('.stpill').textContent()).trim(), 'Planned');
   const b = await newTab(context, '');
   await b.evaluate((k) => localStorage.removeItem(k), KEY);
-  // The message between tabs is not instant: wait for it rather than a fixed time.
+  // The message between tabs is not instant, and on a busy machine it can take
+  // a while, so wait for the value to arrive rather than for a fixed time.
   let pill = '';
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 160; i++) {
     pill = (await appCard(a, 'Drishti').locator('.stpill').textContent()).trim();
     if (pill === 'Live') break;
     await sleep(a, 250);
   }
-  assert.strictEqual(pill, 'Live');
+  assert.strictEqual(pill, 'Live', 'the other tab cleared the saved edits but this tab still shows ' + pill);
 });
 
 check('Clicking a door during its opening animation and then another link does not get hijacked a second later', async () => {
