@@ -98,10 +98,11 @@ check('Printing PL-02 includes every new section, its steps and the email table'
   assert.deepStrictEqual(errors, []);
 });
 
-check('PL-02 is at least version 1.8, effective 09 Dec 2026, and the store stamp is not older', async () => {
+check('PL-02 is at least version 1.8, effective no earlier than 09 Dec 2026, and the store stamp is not older', async () => {
   assert.ok(parseFloat(pl02().version) >= 1.8, 'PL-02 version is ' + pl02().version);
-  assert.strictEqual(pl02().effective, '09 Dec 2026');
-  assert.strictEqual(pl02().review, '09 Jun 2027');
+  /* PL-02 is updated often, so pin the floor, not the exact day: a later date is a later update, not a fault. */
+  assert.ok(asDate(pl02().effective) >= asDate('09 Dec 2026'), 'PL-02 effective is ' + pl02().effective);
+  assert.ok(asDate(pl02().review) >= asDate('09 Jun 2027'), 'PL-02 review is ' + pl02().review);
   /* The store stamp moves on with every later change, so check it is not older, not that it is equal. */
   assert.ok(asDate(data().STORE_UPDATED) >= asDate(pl02().effective),
     'store updated ' + data().STORE_UPDATED + ' is older than PL-02 effective ' + pl02().effective);
