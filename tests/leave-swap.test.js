@@ -64,7 +64,8 @@ check('The older coverage step now points at the once-a-month limit', async () =
   const prev = sectionB().steps.find((s) => s.t.includes('allow swaps within the month'));
   assert.ok(prev.d.includes('allowed only once a month'),
     'the coverage step still reads as though swaps are unlimited');
-  assert.ok(prev.d.includes('TL approval'), 'the coverage step does not mention TL approval');
+  assert.ok(/you approve it before the date is changed/.test(prev.d),
+    'the coverage step does not say the supervisor approves the swap first');
 });
 
 check('The leave swap rule shows on the PL-02 page, with its table and note', async () => {
@@ -105,8 +106,8 @@ check('The new home page shortcut is listed and opens PL-02', async () => {
   assert.deepStrictEqual(errors, []);
 });
 
-check('PL-02 is at least version 1.9, effective no earlier than 22 Dec 2026, and the store stamp is not older', async () => {
-  assert.ok(parseFloat(pl02().version) >= 1.9, 'PL-02 version is ' + pl02().version);
+check('PL-02 is at least version 2.0, effective no earlier than 22 Dec 2026, and the store stamp is not older', async () => {
+  assert.ok(parseFloat(pl02().version) >= 2.0, 'PL-02 version is ' + pl02().version);
   /* PL-02 is updated often, so pin the floor, not the exact day: a later date is a later update, not a fault. */
   assert.ok(asDate(pl02().effective) >= asDate('22 Dec 2026'), 'PL-02 effective is ' + pl02().effective);
   assert.ok(asDate(pl02().review) >= asDate('22 Jun 2027'), 'PL-02 review is ' + pl02().review);
@@ -123,4 +124,11 @@ check('The summary line for PL-02 mentions swapping an approved leave', async ()
 check('No text added for the leave swap rule uses an em dash', async () => {
   const s = JSON.stringify(step()) + JSON.stringify(sectionB().steps.find((x) => x.t.includes('allow swaps within the month')));
   assert.ok(!s.includes('\u2014'), 'an em dash is in the new leave swap text');
+});
+
+check('The step says in so many words that the TL is the Supervisor', async () => {
+  const s = JSON.stringify(step());
+  assert.ok(s.includes('The TL is the same person as the Supervisor named everywhere else in this policy'),
+    'the step does not say the TL and the Supervisor are the same person');
+  assert.strictEqual(step().who, 'Employee \u2192 Supervisor (TL)', 'the role label is: ' + step().who);
 });
