@@ -21,7 +21,7 @@ check('Section F states the leave timeline, the date and type check, the no-adju
   assert.ok(f.includes('December 2026') && f.includes('retrospective adjustment'), 'December 2026 cut-off missing');
 });
 
-check('Section G tells employees and reporting managers to check HROne and fix discrepancies before payroll closure', async () => {
+check('Section G tells employees and supervisors to check HROne and fix discrepancies before payroll closure', async () => {
   const g = words(sec('G'));
   assert.ok(g.includes('verify attendance records in HROne against actual attendance'), 'HROne check missing');
   assert.ok(g.includes('reported and corrected before payroll closure'), 'payroll closure rule missing');
