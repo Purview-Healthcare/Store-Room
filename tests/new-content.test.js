@@ -368,7 +368,7 @@ check('Every page has no duplicate element ids (document pages and the category 
 });
 
 /* ---------------- reading time ---------------- */
-check('Reading time counts the words of step lists and tables inside steps, not only step text', async () => {
+check('Reading time counts step lists, in-step tables and section notes, not only step text', async () => {
   const { page, context } = await open();
   const bad = [];
   const w = (x) => String(x).split(/\s+/).filter(Boolean).length;
@@ -376,6 +376,8 @@ check('Reading time counts the words of step lists and tables inside steps, not 
     let n = w(d.purpose || '');
     d.sections.forEach((sec) => {
       n += w(sec.name || '');
+      /* A section-level note is shown on the page, so readMins counts it too. */
+      if (typeof sec.note === 'string') n += w(sec.note);
       (sec.steps || []).forEach((st) => {
         n += w(st.t + ' ' + st.d) + (st.note ? w(st.note.x) : 0);
         (st.list || []).forEach((x) => { n += w(x); });

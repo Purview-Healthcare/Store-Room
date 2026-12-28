@@ -74,10 +74,11 @@ check('The two new home page shortcuts are listed and open WF-03', async () => {
   assert.deepStrictEqual(errors, []);
 });
 
-check('WF-03 is at least version 1.8, effective 11 Dec 2026, and the store stamp is not older', async () => {
+check('WF-03 is at least version 1.8, effective no earlier than 11 Dec 2026, and the store stamp is not older', async () => {
   assert.ok(parseFloat(wf03().version) >= 1.8, 'WF-03 version is ' + wf03().version);
-  assert.strictEqual(wf03().effective, '11 Dec 2026');
-  assert.strictEqual(wf03().review, '11 Jun 2027');
+  /* WF-03 is edited often, so pin the floor, not the exact day: a later date is a later update. */
+  assert.ok(asDate(wf03().effective) >= asDate('11 Dec 2026'), 'WF-03 effective is ' + wf03().effective);
+  assert.ok(asDate(wf03().review) >= asDate('11 Jun 2027'), 'WF-03 review is ' + wf03().review);
   /* The store stamp moves on with every later change, so check it is not older, not that it is equal. */
   assert.ok(asDate(data().STORE_UPDATED) >= asDate(wf03().effective),
     'store updated ' + data().STORE_UPDATED + ' is older than WF-03 effective ' + wf03().effective);
