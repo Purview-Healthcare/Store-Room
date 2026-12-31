@@ -229,15 +229,18 @@ check('A visitor cannot reach the editor with the stored edits present or by pre
   assert.strictEqual(await page.locator('#ed-desc, .editbtn, .savebtn').count(), 0);
 });
 
-check('A change saved by an admin in this browser is visible to a normal visitor in the same browser, without Edit buttons', async () => {
+check('A change saved by an admin is a preview: the admin address shows it, the normal address keeps the published values', async () => {
   const { page, context } = await open();
   await go(page, 'cat:apps');
-  await editApp(page, 'drishti', { status: 'planned', desc: 'Admin wrote this line' });
+  const before = (await appCard(page, 'Drishti').locator('.stpill').textContent()).trim();
+  await editApp(page, 'drishti', { status: 'planned', desc: 'Admin wrote this line', link: 'https://example.com/other' });
   await page.click('[data-act="save"]'); await sleep(page);
+  const adm = appCard(await newTab(context, '?admin=1#cat:apps'), 'Drishti');
+  assert.ok((await adm.locator('.appdesc').innerText()).includes('Admin wrote this line'), 'admin address lost the edit');
   const v = await newTab(context, '#cat:apps');
   const c = appCard(v, 'Drishti');
-  assert.strictEqual((await c.locator('.stpill').textContent()).trim(), 'Planned');
-  assert.ok((await c.locator('.appdesc').innerText()).includes('Admin wrote this line'));
+  assert.strictEqual((await c.locator('.stpill').textContent()).trim(), before);
+  assert.ok(!(await c.innerHTML()).includes('Admin wrote this line') && !(await c.innerHTML()).includes('example.com'), 'a saved edit reached a normal reader');
   assert.strictEqual(await v.locator('.editbtn').count(), 0);
 });
 
@@ -428,7 +431,7 @@ check('An edit saved in one tab appears in another admin tab that is on the appl
 check('A search result list in another tab also shows the edited description without reload', async () => {
   const { page: a, context } = await open();
   await go(a, 'cat:apps');
-  const b = await newTab(context, ''); await b.fill('#q', 'zebrafish'); await sleep(b);
+  const b = await newTab(context, '?admin=1'); await b.fill('#q', 'zebrafish'); await sleep(b);
   await editApp(a, 'drishti', { desc: 'Now mentions zebrafish here' });
   await a.click('[data-act="save"]');
   await sleep(b, 300);
@@ -481,7 +484,7 @@ check('After broken stored data, an admin can still save an edit and it survives
   await editApp(p0, 'drishti', { desc: 'Recovered fine' });
   await p0.click('[data-act="save"]'); await sleep(p0);
   /* a fresh tab (the first page re-plants the broken data on every load) */
-  const page = await newTab(context, '#cat:apps');
+  const page = await newTab(context, '?admin=1#cat:apps');
   assert.ok((await appCard(page, 'Drishti').locator('.appdesc').innerText()).includes('Recovered fine'));
 });
 

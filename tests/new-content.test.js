@@ -287,7 +287,7 @@ check('Every document: cover "Stages", "Stage N of M" tags, stage strip numbers 
     let m = 0; const wantStrip = d.sections.map((s) => (s.ref ? '●' : String(++m)) + s.name);
     if (JSON.stringify(strip2) !== JSON.stringify(wantStrip)) bad.push(d.id + ' strip');
     const rail = await page.$$eval('.stagerail .srlink', (e) => e.map((x) => x.textContent.trim()));
-    const wantRail = d.sections.map((s, i) => (i + 1) + s.name.replace(/^[A-Z]\.\s*/, ''));
+    let k = 0; const wantRail = d.sections.map((s) => (s.ref ? '•' : String(++k)) + s.name.replace(/^[A-Z]\.\s*/, ''));
     if (JSON.stringify(rail) !== JSON.stringify(wantRail)) bad.push(d.id + ' rail: ' + rail.join(' | '));
   }
   assert.deepStrictEqual(bad, [], bad.join('; '));
@@ -368,7 +368,7 @@ check('Every page has no duplicate element ids (document pages and the category 
 });
 
 /* ---------------- reading time ---------------- */
-check('Reading time counts step lists, in-step tables and section notes, not only step text', async () => {
+check('Reading time counts step lists, in-step tables, Do and Don’t lists and all notes, not only step text', async () => {
   const { page, context } = await open();
   const bad = [];
   const w = (x) => String(x).split(/\s+/).filter(Boolean).length;
@@ -381,8 +381,10 @@ check('Reading time counts step lists, in-step tables and section notes, not onl
       (sec.steps || []).forEach((st) => {
         n += w(st.t + ' ' + st.d) + (st.note ? w(st.note.x) : 0);
         (st.list || []).forEach((x) => { n += w(x); });
-        (st.tables || []).forEach((tb) => tb.rows.forEach((r) => r.forEach((c) => { n += w(c); })));
+        (st.tables || []).forEach((tb) => { n += w(tb.note || ''); tb.rows.forEach((r) => r.forEach((c) => { n += w(c); })); });
       });
+      (sec.dos || []).concat(sec.donts || []).forEach((x) => { n += w(x); });
+      (sec.tables || []).forEach((tb) => { n += w(tb.note || ''); });
       (sec.rows || []).forEach((r) => r.forEach((c) => { n += w(c); }));
       (sec.tables || []).forEach((tb) => tb.rows.forEach((r) => r.forEach((c) => { n += w(c); })));
     });
