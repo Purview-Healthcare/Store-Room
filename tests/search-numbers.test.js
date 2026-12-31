@@ -779,7 +779,8 @@ const reviewSixMonthsCheck = async () => {
     const e = parseDate(d.effective), r = parseDate(d.review);
     if (!e || !r) return;
     let m = e.m + 6, y = e.y; if (m > 11) { m -= 12; y += 1; }
-    if (!(r.y === y && r.m === m && r.d === e.d)) bad.push(d.id + ': effective ' + d.effective + ', review ' + d.review);
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();   /* six months after 31 Dec is 30 Jun */
+    if (!(r.y === y && r.m === m && r.d === Math.min(e.d, last))) bad.push(d.id + ': effective ' + d.effective + ', review ' + d.review);
   });
   assert.deepStrictEqual(bad, [], 'documents where review is not +6 months: ' + bad.join(' | '));
 };

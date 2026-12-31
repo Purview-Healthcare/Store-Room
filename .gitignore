@@ -3,3 +3,6 @@
 
 # Test leftovers
 node_modules/
+
+# Working notes and audit reports stay out of the public repository
+docs/
